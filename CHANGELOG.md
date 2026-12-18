@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 The app version is `appinfo/info.xml` → `version`.
 
+## [0.1.2] - 2026-12-17
+
+### Changed
+
+- The public Grok API now uses `api.grok.com` instead of `api.x.ai` for chat, media, realtime and speech-to-text. The Grok CLI headers are still sent only to the CLI proxy, not to `api.grok.com`.
+
 ## [0.1.1] - 2026-08-16
 
 ### Fixed

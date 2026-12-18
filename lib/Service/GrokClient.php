@@ -271,7 +271,7 @@ class GrokClient {
 	}
 
 	/**
-	 * Transcribe a finished clip via POST https://api.x.ai/v1/stt.
+	 * Transcribe a finished clip via POST https://api.grok.com/v1/stt.
 	 * Do not use the realtime websocket for buffered clips.
 	 */
 	public function stt(string $audio, string $filename, string $contentType, ?string $language = null): string {
@@ -280,7 +280,7 @@ class GrokClient {
 			: 'en';
 		$this->accessToken();
 		$options = [
-			'headers' => $this->headers(jsonBody: false, base: 'https://api.x.ai/v1'),
+			'headers' => $this->headers(jsonBody: false, base: 'https://api.grok.com/v1'),
 			'multipart' => [
 				['name' => 'vad_threshold', 'contents' => '0'],
 				['name' => 'language', 'contents' => $lang],
@@ -296,7 +296,7 @@ class GrokClient {
 			'http_errors' => false,
 		];
 		try {
-			$response = $this->clientService->newClient()->post('https://api.x.ai/v1/stt', $options);
+			$response = $this->clientService->newClient()->post('https://api.grok.com/v1/stt', $options);
 			$status = $response->getStatusCode();
 			$body = $this->bodyToString($response->getBody());
 		} catch (\Throwable $e) {
@@ -311,9 +311,9 @@ class GrokClient {
 		if (in_array($status, [401, 403], true)) {
 			$this->tokens->expiresAt = 0;
 			$this->accessToken();
-			$options['headers'] = $this->headers(jsonBody: false, base: 'https://api.x.ai/v1');
+			$options['headers'] = $this->headers(jsonBody: false, base: 'https://api.grok.com/v1');
 			try {
-				$response = $this->clientService->newClient()->post('https://api.x.ai/v1/stt', $options);
+				$response = $this->clientService->newClient()->post('https://api.grok.com/v1/stt', $options);
 				$status = $response->getStatusCode();
 				$body = $this->bodyToString($response->getBody());
 			} catch (\Throwable $e) {
@@ -375,7 +375,7 @@ class GrokClient {
 
 	public function downloadBytes(string $url): string {
 		$this->accessToken();
-		$base = str_contains($url, 'grok.com') ? 'https://cli-chat-proxy.grok.com/v1' : 'https://api.x.ai/v1';
+		$base = AppConstants::isCliProxy($url) ? 'https://cli-chat-proxy.grok.com/v1' : 'https://api.grok.com/v1';
 		$options = [
 			'headers' => $this->headers(jsonBody: false, base: $base),
 			'timeout' => 120,
@@ -569,7 +569,7 @@ class GrokClient {
 			'Accept' => 'application/json',
 			'User-Agent' => AppConstants::USER_AGENT,
 		];
-		if ($base !== null && str_contains($base, 'grok.com')) {
+		if (AppConstants::isCliProxy($base)) {
 			foreach (AppConstants::GROK_CLI_HEADERS as $name => $value) {
 				$headers[$name] = $value;
 			}

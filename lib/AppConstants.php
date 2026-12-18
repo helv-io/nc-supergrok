@@ -35,14 +35,14 @@ final class AppConstants {
 	/** Subscription OAuth traffic belongs on the Grok CLI proxy first. */
 	public const CHAT_API_BASES = [
 		'https://cli-chat-proxy.grok.com/v1',
-		'https://api.x.ai/v1',
+		'https://api.grok.com/v1',
 	];
 	public const MEDIA_API_BASES = [
-		'https://api.x.ai/v1',
+		'https://api.grok.com/v1',
 		'https://cli-chat-proxy.grok.com/v1',
 	];
 	public const REALTIME_WS_URLS = [
-		'wss://api.x.ai/v1/realtime',
+		'wss://api.grok.com/v1/realtime',
 		'wss://cli-chat-proxy.grok.com/v1/realtime',
 	];
 
@@ -122,5 +122,17 @@ final class AppConstants {
 		}
 		$short = strtolower(substr($language, 0, 2));
 		return self::TTS_LANGUAGE_MAP[$short] ?? 'en';
+	}
+
+	/**
+	 * True for the Grok CLI proxy hosts (*.grok.com), not the public API api.grok.com
+	 * (formerly api.x.ai).
+	 */
+	public static function isCliProxy(?string $url): bool {
+		if ($url === null || $url === '') {
+			return false;
+		}
+		$host = strtolower((string) (parse_url($url, PHP_URL_HOST) ?? $url));
+		return str_ends_with($host, 'grok.com') && $host !== 'api.grok.com';
 	}
 }
